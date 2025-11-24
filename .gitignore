@@ -1,0 +1,28 @@
+### Java & Spring Boot ###
+target/
+*.class
+*.jar
+*.war
+*.ear
+
+### IntelliJ ###
+.idea/
+*.iml
+out/
+
+### Logs ###
+logs/
+*.log
+
+### OS ###
+.DS_Store
+
+### Env files ###
+.env
+infra/.env
+
+### Node ###
+node_modules/
+
+### Docker ###
+docker-compose.override.yml
