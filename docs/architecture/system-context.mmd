@@ -1,0 +1,48 @@
+flowchart TB
+  subgraph Actors
+    Rider["Rider (mobile)"]
+    Driver["Driver (mobile)"]
+    Admin["Admin (web)"]
+    ExtPayment["Payment Gateway (external)"]
+    ExtComm["SMS/Email Provider"]
+  end
+
+  subgraph Platform
+    Gateway["API Gateway"]
+    Auth["auth-service"]
+    DriverSvc["driver-service"]
+    RiderSvc["rider-service"]
+    Pricing["pricing-service"]
+    Matching["matching-service"]
+    Payment["payment-service"]
+    Orchestrator["ride-orchestrator (Saga)"]
+    TripsRM["trips-read-model"]
+    Notification["notification-service"]
+    Kafka["Kafka (event backbone)"]
+    Obs["Observability (OTel / Prometheus)"]
+  end
+
+  Rider -->|REST / WebSocket| Gateway
+  Driver -->|REST / WebSocket| Gateway
+  Admin -->|REST| Gateway
+
+  Gateway --> Auth
+  Gateway --> DriverSvc
+  Gateway --> RiderSvc
+  Gateway --> Pricing
+  Gateway --> Orchestrator
+
+  Auth --> Kafka
+  DriverSvc --> Kafka
+  RiderSvc --> Kafka
+  Pricing --> Kafka
+  Matching --> Kafka
+  Payment --> Kafka
+  Orchestrator --> Kafka
+  Kafka --> TripsRM
+  Kafka --> Notification
+
+  Payment -->|settlement / refunds| ExtPayment
+  Notification -->|send| ExtComm
+
+  Platform --> Obs

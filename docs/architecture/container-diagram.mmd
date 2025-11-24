@@ -1,0 +1,48 @@
+flowchart TB
+  subgraph Infra
+    KAF[KAFKA]
+    REDIS[Redis (cache & tokens)]
+    POSTGRES_AUTH[(Postgres) auth-db]
+    POSTGRES_DRIVER[(Postgres) driver-db]
+    POSTGRES_RIDER[(Postgres) rider-db]
+    POSTGRES_PAYMENT[(Postgres) payment-db]
+    POSTGRES_READ[(Postgres) read-model-db]
+  end
+
+  subgraph Services
+    Gateway["API Gateway (routing, auth)"]
+    Auth["auth-service\n(JWT, identity, outbox)"]
+    Driver["driver-service\n(onboard, location, outbox)"]
+    Rider["rider-service\n(profiles, payment-tokens)"]
+    Pricing["pricing-service"]
+    Matching["matching-service"]
+    Payment["payment-service\n(ledger, idempotency)"]
+    Orchestrator["ride-orchestrator\n(Saga orchestrator)"]
+    TripsRM["trips-read-model\n(CQRS read DB)"]
+    Notification["notification-service\n(consumers + DLQ)"]
+  end
+
+  Gateway --> Auth
+  Gateway --> Driver
+  Gateway --> Rider
+  Gateway --> Pricing
+  Gateway --> Orchestrator
+
+  Auth --> POSTGRES_AUTH
+  Driver --> POSTGRES_DRIVER
+  Rider --> POSTGRES_RIDER
+  Payment --> POSTGRES_PAYMENT
+  TripsRM --> POSTGRES_READ
+
+  Auth --> KAF
+  Driver --> KAF
+  Rider --> KAF
+  Pricing --> KAF
+  Matching --> KAF
+  Payment --> KAF
+  Orchestrator --> KAF
+  Notification --> KAF
+
+  Auth --> REDIS
+  Gateway --> REDIS
+  Payment --> REDIS

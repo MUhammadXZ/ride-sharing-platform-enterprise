@@ -1,0 +1,43 @@
+graph LR
+  subgraph Auth_BC["Auth (Identity)"]
+    UserAgg[User Aggregate]
+    UserEvents["user.registered.v1\nuser.updated.v1"]
+  end
+
+  subgraph Driver_BC["Driver"]
+    DriverAgg[Driver Aggregate]
+    LocationStream[(Location events stream)]
+    DriverEvents["driver.onboarded.v1\ndriver.location.updated.v1"]
+  end
+
+  subgraph Rider_BC["Rider"]
+    RiderAgg[Rider Aggregate]
+    RiderEvents["rider.profile.updated.v1"]
+  end
+
+  subgraph Pricing_BC["Pricing"]
+    FareModel[Pricing model]
+    PricingEvents["fare.calculated.v1"]
+  end
+
+  subgraph Payment_BC["Payment"]
+    Ledger[Payment Ledger]
+    PaymentEvents["payment.requested.v1\npayment.succeeded.v1\npayment.refunded.v1"]
+  end
+
+  subgraph Matching_BC["Matching"]
+    MatchingSvc[Matching Service]
+    MatchingEvents["ride.candidates.v1\nride.assigned.v1"]
+  end
+
+  UserAgg -->|publishes| UserEvents
+  DriverAgg --> DriverEvents
+  RiderAgg --> RiderEvents
+  Pricing --> PricingEvents
+  Ledger --> PaymentEvents
+  MatchingSvc --> MatchingEvents
+
+  UserEvents --> Orchestrator
+  MatchingEvents --> Orchestrator
+  PaymentEvents --> Orchestrator
+
